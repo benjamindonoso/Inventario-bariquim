@@ -46,7 +46,11 @@ router.get('/barcode/:code', async (req, res) => {
   }
 });
 
-// Solo admin: crear producto
+// Solo admin: crear producto.
+// Si no se especifica código de barras (caso normal al cargar productos nuevos
+// sin etiqueta física todavía), se genera uno interno automáticamente a partir
+// del id, por ejemplo "PRD-000042". Si más adelante consiguen códigos de barra
+// reales, pueden editarlos desde "Editar producto".
 router.post('/', requireRole('admin'), async (req, res) => {
   const { barcode, name, category_id, stock, minimum_stock } = req.body;
   if (!name) return res.status(400).json({ error: 'El nombre es requerido' });
@@ -56,7 +60,18 @@ router.post('/', requireRole('admin'), async (req, res) => {
        VALUES ($1, $2, $3, $4, $5) RETURNING *`,
       [barcode || null, name, category_id || null, stock || 0, minimum_stock || 0]
     );
-    res.status(201).json(result.rows[0]);
+    let product = result.rows[0];
+
+    if (!barcode) {
+      const generated = `PRD-${String(product.id).padStart(6, '0')}`;
+      const updated = await pool.query(
+        'UPDATE products SET barcode = $1 WHERE id = $2 RETURNING *',
+        [generated, product.id]
+      );
+      product = updated.rows[0];
+    }
+
+    res.status(201).json(product);
   } catch (err) {
     console.error(err);
     if (err.code === '23505') return res.status(409).json({ error: 'Ese código de barras ya existe' });

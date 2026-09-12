@@ -30,18 +30,21 @@ router.post('/', async (req, res) => {
       return res.status(404).json({ error: 'Producto no encontrado' });
     }
     const product = productResult.rows[0];
-    const qty = Number(quantity);
-    const stockBefore = product.stock;
+    // Postgres devuelve las columnas NUMERIC como texto para no perder precisión;
+    // las convertimos a número y redondeamos a 2 decimales (kilos).
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const qty = round2(Number(quantity));
+    const stockBefore = round2(Number(product.stock));
     let stockAfter;
 
     if (type === 'salida') {
-      stockAfter = stockBefore - qty;
+      stockAfter = round2(stockBefore - qty);
       if (stockAfter < 0) {
         await client.query('ROLLBACK');
         return res.status(400).json({ error: 'Stock insuficiente' });
       }
     } else {
-      stockAfter = stockBefore + qty;
+      stockAfter = round2(stockBefore + qty);
     }
 
     await client.query('UPDATE products SET stock = $1 WHERE id = $2', [stockAfter, product_id]);

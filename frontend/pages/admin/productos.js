@@ -26,34 +26,68 @@ function ProductForm({ initial, onSaved, onCancel }) {
       <div className="bg-white rounded-xl p-6 w-full max-w-sm space-y-3">
         <h2 className="text-lg font-bold">{initial ? 'Editar producto' : 'Nuevo producto'}</h2>
         {error && <p className="bg-red-100 text-red-700 text-sm p-2 rounded">{error}</p>}
-        <input
-          className="w-full border rounded-lg px-3 py-2"
-          placeholder="Nombre"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          className="w-full border rounded-lg px-3 py-2"
-          placeholder="Código de barras"
-          value={form.barcode || ''}
-          onChange={(e) => setForm({ ...form, barcode: e.target.value })}
-        />
+
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Nombre</label>
+          <input
+            className="w-full border rounded-lg px-3 py-2"
+            placeholder="Ej: Harina 1kg"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+        </div>
+
+        {initial ? (
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Código de barras</label>
+            <input
+              className="w-full border rounded-lg px-3 py-2"
+              placeholder="Código interno o real"
+              value={form.barcode || ''}
+              onChange={(e) => setForm({ ...form, barcode: e.target.value })}
+            />
+            <p className="text-xs text-gray-400 mt-1">
+              Puedes reemplazar el código interno por el código de barras real del producto.
+            </p>
+          </div>
+        ) : (
+          <p className="text-xs text-gray-400">
+            El código de barras se genera automáticamente. Si ya tienen etiquetas con código real,
+            pueden cargarlo después desde &quot;Editar&quot;.
+          </p>
+        )}
+
         {!initial && (
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Stock inicial (kg)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              className="w-full border rounded-lg px-3 py-2"
+              placeholder="Ej: 25.5"
+              value={form.stock}
+              onChange={(e) => setForm({ ...form, stock: e.target.value })}
+            />
+          </div>
+        )}
+
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Stock mínimo (kg)</label>
+          <p className="text-xs text-gray-400 mb-1">
+            Debajo de esta cantidad, el producto se marca como &quot;Stock bajo&quot;.
+          </p>
           <input
             type="number"
+            step="0.01"
+            min="0"
             className="w-full border rounded-lg px-3 py-2"
-            placeholder="Stock inicial"
-            value={form.stock}
-            onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })}
+            placeholder="Ej: 5"
+            value={form.minimum_stock}
+            onChange={(e) => setForm({ ...form, minimum_stock: e.target.value })}
           />
-        )}
-        <input
-          type="number"
-          className="w-full border rounded-lg px-3 py-2"
-          placeholder="Stock mínimo"
-          value={form.minimum_stock}
-          onChange={(e) => setForm({ ...form, minimum_stock: Number(e.target.value) })}
-        />
+        </div>
+
         <div className="flex gap-2 pt-2">
           <button onClick={onCancel} className="flex-1 py-2 bg-gray-200 rounded-lg">
             Cancelar
@@ -111,8 +145,8 @@ function Productos() {
             <tr>
               <th className="p-3">Nombre</th>
               <th className="p-3">Código</th>
-              <th className="p-3">Stock</th>
-              <th className="p-3">Mínimo</th>
+              <th className="p-3">Stock (kg)</th>
+              <th className="p-3">Mínimo (kg)</th>
               <th className="p-3"></th>
             </tr>
           </thead>

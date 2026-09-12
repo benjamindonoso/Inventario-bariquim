@@ -48,7 +48,9 @@ function MovementModal({ product, onClose, onDone }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const projected = type === 'salida' ? product.stock - Number(quantity || 0) : product.stock + Number(quantity || 0);
+  const currentStock = Number(product.stock);
+  const qtyNum = Number(quantity || 0);
+  const projected = type === 'salida' ? currentStock - qtyNum : currentStock + qtyNum;
 
   async function confirm() {
     setError('');
@@ -68,7 +70,7 @@ function MovementModal({ product, onClose, onDone }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl p-6 w-full max-w-sm">
         <h2 className="text-lg font-bold mb-1">{product.name}</h2>
-        <p className="text-gray-500 mb-4">Stock actual: {product.stock}</p>
+        <p className="text-gray-500 mb-4">Stock actual: {currentStock.toFixed(2)} kg</p>
 
         <div className="flex gap-2 mb-4">
           <button
@@ -85,29 +87,32 @@ function MovementModal({ product, onClose, onDone }) {
           </button>
         </div>
 
+        <label className="block text-sm font-medium text-gray-600 mb-1 text-center">Cantidad (kg)</label>
         <div className="flex items-center justify-center gap-4 mb-4">
           <button
             className="w-10 h-10 bg-gray-200 rounded-full text-xl"
-            onClick={() => setQuantity((q) => Math.max(1, Number(q || 0) - 1))}
+            onClick={() => setQuantity((q) => Math.max(0.01, Math.round((Number(q || 0) - 1) * 100) / 100))}
           >
             −
           </button>
           <input
             type="number"
-            className="w-20 text-center border rounded-lg py-2"
+            step="0.01"
+            min="0.01"
+            className="w-24 text-center border rounded-lg py-2"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
           />
           <button
             className="w-10 h-10 bg-gray-200 rounded-full text-xl"
-            onClick={() => setQuantity((q) => Number(q || 0) + 1)}
+            onClick={() => setQuantity((q) => Math.round((Number(q || 0) + 1) * 100) / 100)}
           >
             +
           </button>
         </div>
 
         <p className="text-center text-gray-600 mb-4">
-          Stock después: <span className="font-semibold">{projected}</span>
+          Stock después: <span className="font-semibold">{projected.toFixed(2)} kg</span>
         </p>
 
         {error && <p className="bg-red-100 text-red-700 text-sm p-2 rounded mb-3">{error}</p>}
@@ -203,14 +208,14 @@ function EmpleadoPage() {
             >
               <div>
                 <p className="font-semibold">{p.name}</p>
-                <p className="text-sm text-gray-500">Stock: {p.stock}</p>
+                <p className="text-sm text-gray-500">Stock: {Number(p.stock).toFixed(2)} kg</p>
               </div>
               <span
                 className={`text-xs px-2 py-1 rounded-full ${
-                  p.stock <= p.minimum_stock ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+                  Number(p.stock) <= Number(p.minimum_stock) ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
                 }`}
               >
-                {p.stock <= p.minimum_stock ? 'Stock bajo' : 'OK'}
+                {Number(p.stock) <= Number(p.minimum_stock) ? 'Stock bajo' : 'OK'}
               </span>
             </button>
           ))}

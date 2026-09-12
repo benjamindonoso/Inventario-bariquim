@@ -21,9 +21,9 @@ function Movimientos() {
               <th className="p-3">Usuario</th>
               <th className="p-3">Producto</th>
               <th className="p-3">Tipo</th>
-              <th className="p-3">Cantidad</th>
-              <th className="p-3">Stock antes</th>
-              <th className="p-3">Stock después</th>
+              <th className="p-3">Cantidad (kg)</th>
+              <th className="p-3">Stock antes (kg)</th>
+              <th className="p-3">Stock después (kg)</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -33,9 +33,9 @@ function Movimientos() {
                 <td className="p-3">{m.user_name}</td>
                 <td className="p-3">{m.product_name}</td>
                 <td className="p-3 capitalize">{m.type}</td>
-                <td className="p-3">{m.quantity}</td>
-                <td className="p-3">{m.stock_before}</td>
-                <td className="p-3">{m.stock_after}</td>
+                <td className="p-3">{Number(m.quantity).toFixed(2)}</td>
+                <td className="p-3">{Number(m.stock_before).toFixed(2)}</td>
+                <td className="p-3">{Number(m.stock_after).toFixed(2)}</td>
               </tr>
             ))}
           </tbody>

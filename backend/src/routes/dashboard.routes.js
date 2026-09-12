@@ -21,7 +21,7 @@ router.get('/summary', async (req, res) => {
     );
     res.json({
       total_products: parseInt(products.rows[0].count, 10),
-      total_stock: parseInt(stock.rows[0].total, 10),
+      total_stock: parseFloat(stock.rows[0].total),
       low_stock: parseInt(lowStock.rows[0].count, 10),
       recent_movements: recent.rows,
     });

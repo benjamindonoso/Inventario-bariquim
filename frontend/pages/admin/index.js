@@ -21,8 +21,8 @@ function Dashboard() {
           <p className="text-3xl font-bold">{summary.total_products}</p>
         </div>
         <div className="bg-white rounded-xl shadow p-6">
-          <p className="text-gray-500 text-sm">Stock total</p>
-          <p className="text-3xl font-bold">{summary.total_stock}</p>
+          <p className="text-gray-500 text-sm">Stock total (kg)</p>
+          <p className="text-3xl font-bold">{Number(summary.total_stock).toFixed(2)}</p>
         </div>
         <div className="bg-white rounded-xl shadow p-6">
           <p className="text-gray-500 text-sm">Stock bajo</p>
@@ -36,7 +36,7 @@ function Dashboard() {
           <div key={m.id} className="p-4 flex justify-between text-sm">
             <span>{m.user_name} — {m.product_name}</span>
             <span className={m.type === 'salida' ? 'text-red-600' : 'text-green-600'}>
-              {m.type === 'salida' ? '-' : '+'}{m.quantity}
+              {m.type === 'salida' ? '-' : '+'}{Number(m.quantity).toFixed(2)} kg
             </span>
           </div>
         ))}
