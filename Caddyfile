@@ -1,0 +1,10 @@
+# Reemplaza "tu-dominio.cl" por el dominio real apuntando a este servidor.
+# Caddy obtiene y renueva el certificado HTTPS automáticamente (Let's Encrypt).
+tu-dominio.cl {
+  handle /api/* {
+    reverse_proxy backend:4000
+  }
+  handle {
+    reverse_proxy frontend:3000
+  }
+}
