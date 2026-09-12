@@ -77,13 +77,13 @@ function MovementModal({ product, onClose, onDone }) {
             onClick={() => setType('salida')}
             className={`flex-1 py-2 rounded-lg font-medium ${type === 'salida' ? 'bg-red-600 text-white' : 'bg-gray-100'}`}
           >
-            Retirar
+            Venta (Salida)
           </button>
           <button
             onClick={() => setType('devolucion')}
             className={`flex-1 py-2 rounded-lg font-medium ${type === 'devolucion' ? 'bg-green-600 text-white' : 'bg-gray-100'}`}
           >
-            Devolver
+            Compra (Entrada)
           </button>
         </div>
 
