@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import AdminLayout from '../../components/AdminLayout';
 import { api } from '../../lib/api';
@@ -189,6 +190,7 @@ function ProductForm({ initial, onSaved, onCancel }) {
 }
 
 function Productos() {
+  const router = useRouter();
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);
@@ -198,6 +200,14 @@ function Productos() {
     const data = await api.get(`/products${search ? `?search=${encodeURIComponent(search)}` : ''}`);
     setProducts(data);
   }
+
+  // Si se llega desde "Stock bajo" con /admin/productos?q=Nombre, precarga la búsqueda.
+  useEffect(() => {
+    if (router.isReady && router.query.q) {
+      setSearch(String(router.query.q));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady]);
 
   useEffect(() => {
     load();

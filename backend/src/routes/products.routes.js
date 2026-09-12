@@ -46,6 +46,23 @@ router.get('/barcode/:code', async (req, res) => {
   }
 });
 
+// Solo admin: productos activos cuyo stock está en el mínimo o por debajo,
+// ordenados del más crítico (mayor déficit) al menos crítico.
+router.get('/low-stock', requireRole('admin'), async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT p.*, c.name AS category_name FROM products p
+       LEFT JOIN categories c ON c.id = p.category_id
+       WHERE p.active = true AND p.stock <= p.minimum_stock
+       ORDER BY (p.stock - p.minimum_stock) ASC, p.name`
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al obtener productos con stock bajo' });
+  }
+});
+
 // Solo admin: crear producto.
 // Si no se especifica código de barras (caso normal al cargar productos nuevos
 // sin etiqueta física todavía), se genera uno interno automáticamente a partir
