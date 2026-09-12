@@ -69,7 +69,14 @@ function MovementModal({ product, onClose, onDone }) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl p-6 w-full max-w-sm">
-        <h2 className="text-lg font-bold mb-1">{product.name}</h2>
+        <h2 className="text-lg font-bold mb-1">
+          {product.name}
+          {product.variant && product.variant !== 'Entera' && (
+            <span className="ml-2 text-sm font-medium text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full align-middle">
+              {product.variant}
+            </span>
+          )}
+        </h2>
         <p className="text-gray-500 mb-4">Stock actual: {currentStock.toFixed(2)} kg</p>
 
         <div className="flex gap-2 mb-4">
@@ -80,8 +87,8 @@ function MovementModal({ product, onClose, onDone }) {
             Venta (Salida)
           </button>
           <button
-            onClick={() => setType('devolucion')}
-            className={`flex-1 py-2 rounded-lg font-medium ${type === 'devolucion' ? 'bg-green-600 text-white' : 'bg-gray-100'}`}
+            onClick={() => setType('entrada')}
+            className={`flex-1 py-2 rounded-lg font-medium ${type === 'entrada' ? 'bg-green-600 text-white' : 'bg-gray-100'}`}
           >
             Compra (Entrada)
           </button>
@@ -207,7 +214,14 @@ function EmpleadoPage() {
               className="w-full text-left bg-white rounded-xl shadow p-4 flex justify-between items-center"
             >
               <div>
-                <p className="font-semibold">{p.name}</p>
+                <p className="font-semibold">
+                  {p.name}
+                  {p.variant && p.variant !== 'Entera' && (
+                    <span className="ml-2 text-xs font-medium text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full align-middle">
+                      {p.variant}
+                    </span>
+                  )}
+                </p>
                 <p className="text-sm text-gray-500">Stock: {Number(p.stock).toFixed(2)} kg</p>
               </div>
               <span

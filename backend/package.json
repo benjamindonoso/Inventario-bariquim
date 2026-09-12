@@ -6,6 +6,7 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "migrate": "node scripts/migrate.js",
+    "find-duplicates": "node scripts/find-duplicates.js",
     "create-admin": "node scripts/create-admin.js"
   },
   "dependencies": {

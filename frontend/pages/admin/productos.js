@@ -3,9 +3,59 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import AdminLayout from '../../components/AdminLayout';
 import { api } from '../../lib/api';
 
+const VARIANT_OPTIONS = ['Entera', 'Polvo', 'Trozada', 'Cápsulas', 'Extracto'];
+
 function ProductForm({ initial, onSaved, onCancel }) {
-  const [form, setForm] = useState(initial || { name: '', barcode: '', stock: 0, minimum_stock: 0 });
+  const [form, setForm] = useState(
+    initial || { name: '', barcode: '', stock: 0, minimum_stock: 0, variant: 'Entera' }
+  );
   const [error, setError] = useState('');
+  const [warning, setWarning] = useState('');
+  const [customVariant, setCustomVariant] = useState(
+    Boolean(initial?.variant) && !VARIANT_OPTIONS.includes(initial.variant)
+  );
+
+  // Aviso en vivo de posible duplicado mientras el admin escribe el nombre,
+  // para evitar crear "Hercampuri" dos veces por error (ej. con distinta
+  // mayúscula/minúscula). El backend igual lo bloquea al guardar; esto es
+  // solo para avisar antes.
+  useEffect(() => {
+    const name = (form.name || '').trim();
+    if (name.length < 3) {
+      setWarning('');
+      return undefined;
+    }
+    const normalize = (s) => (s || '').toLowerCase().trim().replace(/\s+/g, ' ');
+    const t = setTimeout(async () => {
+      try {
+        const results = await api.get(`/products?search=${encodeURIComponent(name)}`);
+        const sameNameAndVariant = results.find(
+          (p) =>
+            p.id !== initial?.id &&
+            normalize(p.name) === normalize(name) &&
+            normalize(p.variant || 'Entera') === normalize(form.variant || 'Entera')
+        );
+        const sameNameOtherVariant = results.find(
+          (p) => p.id !== initial?.id && normalize(p.name) === normalize(name)
+        );
+        if (sameNameAndVariant) {
+          setWarning(
+            `Ya existe "${sameNameAndVariant.name}" (${sameNameAndVariant.variant}) — al guardar se bloqueará como duplicado.`
+          );
+        } else if (sameNameOtherVariant) {
+          setWarning(
+            `Ya existe "${sameNameOtherVariant.name}" con la variante "${sameNameOtherVariant.variant}". Si es el mismo producto en otra presentación, está bien crear uno nuevo.`
+          );
+        } else {
+          setWarning('');
+        }
+      } catch {
+        // Si falla la verificación no bloqueamos el formulario, el backend igual protege al guardar.
+      }
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.name, form.variant]);
 
   async function save() {
     setError('');
@@ -26,6 +76,7 @@ function ProductForm({ initial, onSaved, onCancel }) {
       <div className="bg-white rounded-xl p-6 w-full max-w-sm space-y-3">
         <h2 className="text-lg font-bold">{initial ? 'Editar producto' : 'Nuevo producto'}</h2>
         {error && <p className="bg-red-100 text-red-700 text-sm p-2 rounded">{error}</p>}
+        {!error && warning && <p className="bg-amber-100 text-amber-800 text-sm p-2 rounded">{warning}</p>}
 
         <div>
           <label className="block text-sm font-medium text-gray-600 mb-1">Nombre</label>
@@ -35,6 +86,42 @@ function ProductForm({ initial, onSaved, onCancel }) {
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Variante / presentación</label>
+          <select
+            className="w-full border rounded-lg px-3 py-2"
+            value={customVariant ? 'Otro' : form.variant || 'Entera'}
+            onChange={(e) => {
+              if (e.target.value === 'Otro') {
+                setCustomVariant(true);
+                setForm({ ...form, variant: '' });
+              } else {
+                setCustomVariant(false);
+                setForm({ ...form, variant: e.target.value });
+              }
+            }}
+          >
+            {VARIANT_OPTIONS.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+            <option value="Otro">Otro...</option>
+          </select>
+          {customVariant && (
+            <input
+              className="w-full border rounded-lg px-3 py-2 mt-2"
+              placeholder="Ej: Cápsulas 500mg"
+              value={form.variant}
+              onChange={(e) => setForm({ ...form, variant: e.target.value })}
+            />
+          )}
+          <p className="text-xs text-gray-400 mt-1">
+            Un mismo producto en distintas presentaciones (ej: hierba entera y polvo) se guarda como
+            productos separados usando este campo, cada uno con su propio stock y código de barras.
+          </p>
         </div>
 
         {initial ? (
@@ -117,6 +204,19 @@ function Productos() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
+  async function handleDelete(p) {
+    const label = p.variant && p.variant !== 'Entera' ? `${p.name} (${p.variant})` : p.name;
+    if (!window.confirm(`¿Eliminar "${label}"? Dejará de aparecer en las listas, pero su historial de movimientos se conserva.`)) {
+      return;
+    }
+    try {
+      await api.del(`/products/${p.id}`);
+      load();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
@@ -144,6 +244,7 @@ function Productos() {
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr>
               <th className="p-3">Nombre</th>
+              <th className="p-3">Variante</th>
               <th className="p-3">Código</th>
               <th className="p-3">Stock (kg)</th>
               <th className="p-3">Mínimo (kg)</th>
@@ -154,10 +255,11 @@ function Productos() {
             {products.map((p) => (
               <tr key={p.id}>
                 <td className="p-3 font-medium">{p.name}</td>
+                <td className="p-3 text-gray-500">{p.variant || 'Entera'}</td>
                 <td className="p-3 text-gray-500">{p.barcode || '—'}</td>
                 <td className="p-3">{p.stock}</td>
                 <td className="p-3">{p.minimum_stock}</td>
-                <td className="p-3 text-right">
+                <td className="p-3 text-right whitespace-nowrap">
                   <button
                     onClick={() => {
                       setEditing(p);
@@ -166,6 +268,9 @@ function Productos() {
                     className="text-blue-600 font-medium"
                   >
                     Editar
+                  </button>
+                  <button onClick={() => handleDelete(p)} className="text-red-600 font-medium ml-3">
+                    Eliminar
                   </button>
                 </td>
               </tr>

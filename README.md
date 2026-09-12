@@ -187,6 +187,25 @@ docker compose logs -f backend
 docker compose logs -f frontend
 ```
 
+**Aplicar nuevas migraciones (cambios en la base de datos):**
+
+`docker compose up -d --build` solo actualiza el código de la app; los
+archivos en `backend/migrations/` solo se ejecutan solos la primerísima
+vez que se crea el volumen de la base de datos. Si subes una versión que
+agrega un archivo nuevo en `backend/migrations/` (por ejemplo, al agregar
+el campo de variante de producto), después de actualizar el código corre:
+
+```bash
+# 1) Revisa que no haya productos duplicados por nombre antes de migrar
+docker compose exec backend node scripts/find-duplicates.js
+
+# 2) Si el paso anterior no encontró nada, aplica las migraciones pendientes
+docker compose exec backend npm run migrate
+```
+
+Es seguro correr `npm run migrate` varias veces: cada migración solo hace
+cambios si todavía no se aplicaron.
+
 ## 12. Notas de seguridad
 
 - PostgreSQL **no** expone su puerto al exterior; solo el contenedor

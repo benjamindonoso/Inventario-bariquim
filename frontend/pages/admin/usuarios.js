@@ -91,6 +91,18 @@ function Usuarios() {
     load();
   }, []);
 
+  async function handleDelete(u) {
+    if (!window.confirm(`¿Eliminar al usuario "${u.name}"? No podrá volver a iniciar sesión, pero su historial de movimientos se conserva.`)) {
+      return;
+    }
+    try {
+      await api.del(`/users/${u.id}`);
+      load();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
@@ -124,7 +136,7 @@ function Usuarios() {
                 <td className="p-3 text-gray-500">{u.username}</td>
                 <td className="p-3 capitalize">{u.role}</td>
                 <td className="p-3">{u.active ? 'Activo' : 'Inactivo'}</td>
-                <td className="p-3 text-right">
+                <td className="p-3 text-right whitespace-nowrap">
                   <button
                     onClick={() => {
                       setEditing(u);
@@ -133,6 +145,9 @@ function Usuarios() {
                     className="text-blue-600 font-medium"
                   >
                     Editar
+                  </button>
+                  <button onClick={() => handleDelete(u)} className="text-red-600 font-medium ml-3">
+                    Eliminar
                   </button>
                 </td>
               </tr>
