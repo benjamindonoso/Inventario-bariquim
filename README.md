@@ -1,4 +1,4 @@
-# Sistema de Inventario — Proyecto completo
+# Sistema de Inventario para empresa Bariquim
 
 Implementación funcional del sistema descrito en el documento de diseño:
 API en Node.js + PostgreSQL, panel de administrador y app móvil (PWA) para
@@ -15,7 +15,7 @@ inventario-system/
 └── .env.example
 ```
 
-## Qué incluye esta primera versión
+## Qué incluye este software
 
 - Login con usuario/contraseña y control de **dispositivos autorizados**
   (un celular nuevo queda "pendiente" hasta que el administrador lo autoriza).
@@ -221,20 +221,3 @@ cambios si todavía no se aplicaron.
 - Haz backups periódicos de la base de datos (ver punto 11).
 
 ---
-
-## Desarrollo local (opcional)
-
-Si quieres probar cambios en tu propio computador antes de subirlos al
-servidor:
-
-```bash
-cp .env.example .env      # ajusta NEXT_PUBLIC_API_URL=http://localhost:4000/api
-docker compose up -d --build
-```
-
-Y accede a `http://localhost:3000` (frontend) y `http://localhost:4000/health`
-(para verificar que la API responde). En este modo local no hay HTTPS ni
-dominio: Caddy seguirá intentando emitir un certificado y fallará, lo cual
-es normal — puedes ignorar ese contenedor y acceder directo a
-`frontend`/`backend` mientras desarrollas, o comentar el servicio `caddy`
-en `docker-compose.yml` temporalmente.
